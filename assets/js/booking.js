@@ -147,7 +147,7 @@
 			]),
 			field('half', 'booking-name', 'Name', el('input', { type: 'text', id: 'booking-name', name: 'name', autocomplete: 'name', required: true, maxLength: 100 })),
 			field('half', 'booking-email', 'Email', el('input', { type: 'email', id: 'booking-email', name: 'email', autocomplete: 'email', required: true, maxLength: 200 })),
-			field('half', 'booking-phone', 'Phone (needed for phone readings)', el('input', { type: 'tel', id: 'booking-phone', name: 'phone', autocomplete: 'tel', maxLength: 40 })),
+			field('half', 'booking-phone', 'Phone', el('input', { type: 'tel', id: 'booking-phone', name: 'phone', autocomplete: 'tel', required: true, maxLength: 40 })),
 			field('', 'booking-message', 'Anything you would like me to know? (optional)', el('textarea', { id: 'booking-message', name: 'message', rows: 3, maxLength: 2000 })),
 			// Honeypot: hidden from people, bots fill it in.
 			el('div', { className: 'booking-hp', 'aria-hidden': 'true' }, [
@@ -174,7 +174,7 @@
 			};
 			if (!data.name.trim()) return showError('Please enter your name.');
 			if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) return showError('Please enter a valid email address.');
-			if (data.format === 'phone' && !data.phone.trim()) return showError('Please enter a phone number for a phone reading.');
+			if (data.phone.replace(/\D/g, '').length < 7) return showError('Please enter your phone number.');
 
 			submit.disabled = true;
 			submit.value = 'Booking…';

@@ -82,8 +82,8 @@ async function handlePost(sanity, request) {
 
 	if (!name) return json({ error: "Please enter your name." }, 400);
 	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Please enter a valid email address." }, 400);
-	if (!format) return json({ error: "Please choose in person, video, or phone." }, 400);
-	if (format === "phone" && !phone) return json({ error: "Please enter a phone number for a phone reading." }, 400);
+	if (!format) return json({ error: "Please choose how you would like your reading." }, 400);
+	if (!/\d{7,}/.test(phone.replace(/\D/g, ""))) return json({ error: "Please enter your phone number." }, 400);
 	if (!start) return json({ error: "Please choose a time." }, 400);
 
 	const { settings, sessionTypes } = await loadSetup(sanity);
