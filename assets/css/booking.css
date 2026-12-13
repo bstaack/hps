@@ -1,5 +1,12 @@
 /* Online booking widget on readings.html (see assets/js/booking.js). */
 
+.booking-intro {
+	padding: 1em 1.25em;
+	border: 2px solid rgba(198, 179, 255, 0.25);
+	border-radius: 8px;
+	background: rgba(198, 179, 255, 0.06);
+}
+
 .booking .booking-fallback { margin-bottom: 0; }
 .booking.is-open .booking-fallback { display: none; }
 

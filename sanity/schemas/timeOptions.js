@@ -21,25 +21,26 @@ export const days = [
 
 export const formatTime = (value) => timeOptions.find((t) => t.value === value)?.title || value || '?'
 
-// A start/end pair of hours, used by weekly hours and by date overrides.
+// First and last appointment start times, used by weekly hours and by date overrides.
 export const hoursFields = [
   {
     name: 'start',
-    title: 'From',
+    title: 'First appointment at',
     type: 'string',
     options: {list: timeOptions},
     validation: (rule) => rule.required(),
   },
   {
     name: 'end',
-    title: 'Until',
+    title: 'Last appointment at',
+    description: 'The latest time an appointment can start.',
     type: 'string',
     options: {list: timeOptions},
     validation: (rule) =>
       rule.required().custom((end, context) =>
         !end || !context.parent?.start || end > context.parent.start
           ? true
-          : '"Until" must be later than "From"',
+          : 'Must be later than the first appointment',
       ),
   },
 ]

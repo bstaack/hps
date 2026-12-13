@@ -19,7 +19,7 @@ export default {
       name: 'weeklyHours',
       title: 'Weekly hours',
       description:
-        'The times you are usually available. Add a day more than once for split hours (for example 10-12 and 2-5). Use "Days off & extra hours" for exceptions.',
+        'When appointments can start on each day. Add a day more than once for split hours (for example 10-12 and 2-5). Use "Days off & extra hours" for exceptions.',
       type: 'array',
       of: [
         {

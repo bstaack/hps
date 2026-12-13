@@ -56,7 +56,7 @@ const toMinutes = (hhmm) => {
 	return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 };
 
-// Open hours on `date` as [[startMinutes, endMinutes], ...]. A day off / extra hours
+// Open hours on `date` as [[firstStartMinutes, lastStartMinutes], ...]. A day off / extra hours
 // entry covering the date replaces the weekly hours for that date.
 export function hoursOn(date, settings, overrides = []) {
 	const override = overrides.find((o) => o.date && o.date <= date && date <= (o.endDate || o.date));
@@ -108,7 +108,8 @@ export function freeSlots({ settings, duration, overrides = [], bookings = [], f
 
 		const times = [];
 		for (const [open, close] of hoursOn(date, settings, overrides)) {
-			for (let minute = open; minute + duration <= close; minute += SLOT_STEP) {
+			// `close` is the last time an appointment may start, so a session can run past it.
+			for (let minute = open; minute <= close; minute += SLOT_STEP) {
 				const start = zonedTime(date, minute);
 				const end = start + duration * MINUTE;
 				if (start < earliest) continue;
