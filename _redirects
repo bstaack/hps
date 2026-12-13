@@ -1,0 +1,4 @@
+# Netlify redirects. haleystaack.com/studio opens Haley's Sanity Studio (bookings & availability).
+# "!" forces the redirect even though the repo has a studio/ source folder at that path.
+/studio    https://haleystaack.sanity.studio/        302!
+/studio/*  https://haleystaack.sanity.studio/:splat  302!
