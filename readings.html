@@ -20,6 +20,7 @@
 
 		<link rel="stylesheet" href="assets/css/main.css" />
 		<link rel="stylesheet" href="assets/css/youtube-feed.css" />
+		<link rel="stylesheet" href="assets/css/booking.css" />
 		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
 
 		<script>
@@ -283,6 +284,17 @@
 									</div>
 									<div class="divider"><span>☾ ✧ ☽</span></div>
 
+									<div class="section-block" id="book">
+										<h3 class="major">Book a Reading</h3>
+										<div class="booking" data-booking>
+											<p class="booking-fallback">
+												To book a reading, <a href="#footer">send me a message</a> with the kind of reading you would like
+												and a few days and times that work for you, and I will get back to you as soon as I can.
+											</p>
+										</div>
+									</div>
+									<div class="divider"><span>✦ ✶ ✦</span></div>
+
 									<div class="section-block" id="seances">
 										<h3 class="major">Seances</h3>
 										<p>
@@ -353,6 +365,18 @@
 
 					</section>
 
+				<!-- Hidden form: Netlify detects it at deploy, and assets/js/booking.js submits new bookings to it so Haley gets an email -->
+					<form name="booking" netlify netlify-honeypot="bot-field" hidden>
+						<input type="text" name="bot-field" />
+						<input type="text" name="name" />
+						<input type="email" name="email" />
+						<input type="tel" name="phone" />
+						<input type="text" name="session" />
+						<input type="text" name="when" />
+						<input type="text" name="format" />
+						<textarea name="message"></textarea>
+					</form>
+
 				<!-- Footer -->
 					<section id="footer">
 						<div class="inner">
@@ -403,6 +427,7 @@
 			<script src="assets/js/util.js"></script>
 			<script src="assets/js/main.js"></script>
 			<script src="assets/js/youtube-feed.js"></script>
+			<script src="assets/js/booking.js"></script>
 
 	</body>
 </html>
