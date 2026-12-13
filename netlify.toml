@@ -1,0 +1,15 @@
+# The site itself is plain HTML published from the repo root. The only build step is the
+# Sanity Studio, which is compiled into ./studio and served at haleystaack.com/studio.
+[build]
+  command = "bash netlify/build-studio.sh"
+  publish = "."
+
+[build.environment]
+  # Sanity Studio needs Node 22.21 or newer.
+  NODE_VERSION = "22"
+
+# The Studio is a single-page app: any /studio/... address loads its index.html.
+[[redirects]]
+  from = "/studio/*"
+  to = "/studio/index.html"
+  status = 200

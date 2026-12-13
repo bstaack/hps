@@ -20,13 +20,14 @@ readings.html). When someone books, the website also submits the hidden Netlify 
 ## Setup
 
 Sanity project: **Haley Staack** (`wmz0l5l0`), dataset `production` (private).
-Studio: https://haleystaack.sanity.studio
+Studio: **https://www.haleystaack.com/studio** (also published at https://haleystaack.sanity.studio)
 
 Already done:
 - Dataset `production` created and set to private (bookings contain contact details).
 - Starter data loaded from `seed.ndjson`: her session types and prices, and booking settings
   with empty weekly hours (no times are bookable until she fills those in).
-- Studio deployed to haleystaack.sanity.studio.
+- Studio built into the website on every Netlify deploy (`netlify/build-studio.sh`, `netlify.toml`)
+  and served at haleystaack.com/studio. Sanity CORS allows haleystaack.com and www.haleystaack.com.
 - Netlify variables `SANITY_PROJECT_ID` = `wmz0l5l0` and `SANITY_DATASET` = `production`.
 
 Still to do:
@@ -40,11 +41,11 @@ Still to do:
 4. **Booking emails.** Netlify → Project configuration → Notifications → Form submission
    notifications → add an email notification for the `booking` form, to Haley's address.
 
-To redeploy the Studio after changing schemas (needs Node 22.21+):
+Schema or Studio changes go live with the next site deploy, since Netlify rebuilds the Studio
+each time. To run it locally (needs Node 22.21+), allowed by Sanity CORS at localhost:3333:
 
 ```bash
-cd studio
+cd sanity
 npm install
-npx sanity login
-npx sanity deploy
+npx sanity dev
 ```

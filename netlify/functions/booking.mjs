@@ -5,7 +5,7 @@
 //   GET ?session=<id>&from=YYYY-MM-DD&to=YYYY-MM-DD -> { days: { "YYYY-MM-DD": [isoStart, ...] } }
 //   POST { session, start, format, name, email, phone, message } -> 201 { booking }
 //
-// Haley edits her hours, days off and session types in Sanity Studio (studio/ folder).
+// Haley edits her hours, days off and session types in Sanity Studio (sanity/ folder).
 // Needs these Netlify environment variables:
 //   SANITY_PROJECT_ID, SANITY_DATASET (e.g. "production"),
 //   SANITY_API_TOKEN (an Editor token from sanity.io/manage, never exposed to visitors).
