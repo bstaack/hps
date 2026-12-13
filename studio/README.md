@@ -17,38 +17,34 @@ The website side lives in `netlify/functions/booking.mjs` (finds open times and 
 readings.html). When someone books, the website also submits the hidden Netlify form named
 `booking`, which is what emails Haley.
 
-## One-time setup
+## Setup
 
-1. **Create the Sanity project.** At https://www.sanity.io/manage create a project (for example
-   "Haley Staack") with a dataset named `production`. Set the dataset's visibility to **Private**
-   (Project → Datasets), because bookings contain people's names, emails and phone numbers.
-2. **Point the Studio at it.** Put the project ID in `sanity.config.js` and `sanity.cli.js`
-   (replace `REPLACE_WITH_PROJECT_ID`), commit and push.
-3. **Load the starter data and deploy the Studio** (needs Node 22.21 or newer):
+Sanity project: **Haley Staack** (`wmz0l5l0`), dataset `production` (private).
+Studio: https://haleystaack.sanity.studio
 
-   ```bash
-   cd studio
-   npm install
-   npx sanity login
-   npx sanity dataset import seed.ndjson production
-   npx sanity deploy
-   ```
+Already done:
+- Dataset `production` created and set to private (bookings contain contact details).
+- Starter data loaded from `seed.ndjson`: her session types and prices, and booking settings
+  with empty weekly hours (no times are bookable until she fills those in).
+- Studio deployed to haleystaack.sanity.studio.
+- Netlify variables `SANITY_PROJECT_ID` = `wmz0l5l0` and `SANITY_DATASET` = `production`.
 
-   The Studio is then at https://haleystaack.sanity.studio. The import adds her current session
-   types and prices plus empty weekly hours (no times are bookable until she fills those in).
-4. **Invite Haley** at sanity.io/manage → Members, so she can log in to the Studio.
-5. **Create a token for the website.** sanity.io/manage → API → Tokens → Add API token, with
-   **Editor** permissions. Copy it.
-6. **Add the Netlify environment variables** (Netlify → haleystaack.com project → Project
-   configuration → Environment variables), each available to **Functions**:
-   - `SANITY_PROJECT_ID`: the project ID
-   - `SANITY_DATASET`: `production`
-   - `SANITY_API_TOKEN`: the token from step 5
+Still to do:
+1. **Invite Haley** at sanity.io/manage → Haley Staack → Members, so she can log in to the Studio.
+2. **Website token.** sanity.io/manage → API → Tokens → Add API token, permissions **Editor**.
+   Add it in Netlify (haleystaack.com project → Project configuration → Environment variables)
+   as `SANITY_API_TOKEN`, marked as secret. Until it exists the Readings page shows a
+   "send me a message to book" note instead of the calendar, so the site is safe either way.
+3. **Deploy** the site (merge to master), so Netlify picks up the function, the token and the
+   hidden `booking` form.
+4. **Booking emails.** Netlify → Project configuration → Notifications → Form submission
+   notifications → add an email notification for the `booking` form, to Haley's address.
 
-   Then trigger a new deploy so the function picks them up.
-7. **Turn on booking emails.** After that deploy, Netlify → Forms should list a form named
-   `booking`. Under Project configuration → Notifications → Form submission notifications,
-   add an email notification for the `booking` form to Haley's email address.
+To redeploy the Studio after changing schemas (needs Node 22.21+):
 
-Until step 6 is done the website shows a "send me a message to book" note instead of the booking
-calendar, so it is safe to deploy the site before Sanity is ready.
+```bash
+cd studio
+npm install
+npx sanity login
+npx sanity deploy
+```

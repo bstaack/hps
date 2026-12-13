@@ -5,7 +5,7 @@ import {structure} from './structure.js'
 
 // Fill these in once the Sanity project exists (sanity.io/manage). The same values go in
 // Netlify's environment variables SANITY_PROJECT_ID and SANITY_DATASET.
-export const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'REPLACE_WITH_PROJECT_ID'
+export const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'wmz0l5l0'
 export const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
 
 export default defineConfig({
