@@ -20,6 +20,15 @@
 		});
 	}
 
+	// Home page: the menu bar sits clear on top of the opening photo until you scroll
+	var hero = document.querySelector('.hero'),
+		bar = document.querySelector('.top');
+	if (hero && bar) {
+		var check = function() { bar.classList.toggle('is-clear', window.pageYOffset < 60); };
+		window.addEventListener('scroll', check, { passive: true });
+		check();
+	}
+
 	// Contact form: sent to Netlify Forms without leaving the page
 	var form = document.getElementById('contact-form');
 	if (form && window.fetch) form.addEventListener('submit', function(e) {

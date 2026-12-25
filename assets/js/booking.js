@@ -48,10 +48,12 @@
 		});
 
 	function chooseSession(s) {
-		if (session === s) return;
-		session = s; date = null; start = null; days = {}; notice = '';
-		month = month || setup.firstDate.slice(0, 7);
-		loadMonth();
+		if (session !== s) {
+			session = s; date = null; start = null; days = {}; notice = '';
+			month = month || setup.firstDate.slice(0, 7);
+			loadMonth();
+		}
+		scrollTo('.booking-step-2');
 	}
 
 	// ---------- rendering

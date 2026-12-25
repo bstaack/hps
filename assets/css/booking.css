@@ -10,7 +10,7 @@
 	.booking-app { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 	.booking-step-1, .booking-step-4, .booking-done, .booking-app > .booking-error { grid-column: 1 / -1; }
 }
-.booking-step, .booking-done { scroll-margin-top: 6rem; }
+.booking-step, .booking-done { scroll-margin-top: .5rem; }
 .booking-step-title { font: 400 1.6rem/1.2 var(--display); margin: 0 0 1rem; }
 .booking-step-number { display: none; }
 .booking-note { font-size: 1.0625rem; color: var(--ink-soft); margin: 1rem 0 0; }
