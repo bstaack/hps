@@ -256,3 +256,43 @@ textarea { min-height: 8rem; resize: vertical; }
 /* Full screen photo viewer (simple-lightbox) */
 .sl-overlay { background: var(--night) !important; opacity: .95 !important; }
 .sl-wrapper .sl-close, .sl-wrapper .sl-navigation button { color: var(--bone) !important; }
+
+/* Year of the Goat offer. The page head adds .offer-on until the end of January 2027; after that these all hide. */
+html:not(.offer-on) [data-offer], .offer-on [data-offer-over] { display: none !important; }
+.offer-bar { display: block; padding: .7rem var(--gutter); background: var(--curtain-bright); color: var(--bone); text-align: center; text-decoration: none; line-height: 1.35; font-variant-numeric: lining-nums; }
+.offer-bar span { white-space: nowrap; margin-left: .6em; text-decoration: underline; text-underline-offset: .2em; }
+.offer-bar:hover { background: #ab2935; }
+.offer-bar:focus-visible { outline-offset: -4px; }
+
+.tarot { display: block; padding: .5rem .5rem 0; background: var(--bone); color: var(--ink); text-align: center; border-radius: .5rem; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .6); font: 400 1.15rem/1 var(--display); }
+.tarot img { width: 100%; border: 1px solid var(--ink); }
+.tarot-top, .tarot-name { display: block; padding: .2rem 0 .5rem; }
+.tarot-name { padding: .55rem 0 .65rem; }
+.tarot.big { padding: 1rem 1rem 0; border-radius: .9rem; font-size: 2rem; }
+
+.hero-card { position: absolute; z-index: 1; right: 1.25rem; top: min(76vw, 28.5rem); width: 5.8rem; color: var(--ink); text-decoration: none; transform: rotate(5deg); transform-origin: 50% 0; }
+.hero-card .tarot { padding: .3rem .3rem 0; font-size: .95rem; }
+.hero-card .tarot-top { padding-bottom: .3rem; }
+.hero-card .tarot-name { padding: .35rem 0 .4rem; }
+.hero-card-price { position: absolute; left: -1.6rem; top: -1rem; display: grid; place-items: center; width: 3.1rem; height: 3.1rem; border-radius: 50%; background: var(--curtain-bright); color: var(--bone); font: 700 1.15rem/1 var(--body); font-variant-numeric: lining-nums; }
+@media (min-width: 860px) {
+	.hero-card { right: max(var(--gutter), calc((100vw - 78rem) / 2 + var(--gutter))); top: auto; bottom: 8.5rem; width: 11rem; }
+	.hero-card .tarot { padding: .5rem .5rem 0; font-size: 1.35rem; }
+	.hero-card-price { width: 4.4rem; height: 4.4rem; font-size: 1.6rem; left: -2.1rem; top: -1.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.hero-card { animation: card-sway 5s ease-in-out infinite; }
+	.hero-card:hover, .hero-card:focus-visible { animation-play-state: paused; }
+	@keyframes card-sway { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(7deg); } }
+}
+
+.offer { padding-block: clamp(2.5rem, 6vw, 5.5rem) var(--space); }
+.offer-grid { display: grid; gap: 3rem clamp(3rem, 7vw, 6.5rem); }
+.offer-card { width: min(70vw, 17rem); margin-inline: auto; transform: rotate(-3deg); }
+.offer-price { font: 700 1.6rem/1.25 var(--body); font-variant-numeric: lining-nums; }
+.offer-form { margin-top: 2rem; }
+.offer-hp { position: absolute; left: -10000px; }
+.offer-done { margin-top: 2rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+.offer-done:focus { outline: 0; }
+.offer-email { overflow-wrap: anywhere; }
+@media (min-width: 860px) { .offer-grid { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); } .offer-card { width: 100%; } }

@@ -24,7 +24,7 @@
 	var hero = document.querySelector('.hero'),
 		bar = document.querySelector('.top');
 	if (hero && bar) {
-		var check = function() { bar.classList.toggle('is-clear', window.pageYOffset < 60); };
+		var check = function() { bar.classList.toggle('is-clear', window.pageYOffset < 60 + hero.offsetTop + bar.offsetHeight); };
 		window.addEventListener('scroll', check, { passive: true });
 		check();
 	}

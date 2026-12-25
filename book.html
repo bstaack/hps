@@ -25,7 +25,11 @@
 	<link rel="preload" href="assets/fonts/im-fell-double-pica-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="stylesheet" href="assets/css/site.css">
 	<link rel="stylesheet" href="assets/css/booking.css">
-	<script>document.documentElement.classList.add('js');</script>
+	<script>
+		document.documentElement.classList.add('js');
+		// Year of the Goat offer: everything marked data-offer shows only until the end of January 31, 2027, Eastern Time
+		if (Date.now() < Date.UTC(2027, 1, 1, 5)) document.documentElement.classList.add('offer-on');
+	</script>
 
 	<script>
 		(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
@@ -47,6 +51,8 @@
 </head>
 <body>
 	<a class="skip" href="#main">Skip to the page</a>
+
+	<a class="offer-bar" href="year-of-the-goat.html" data-offer><b>Through January 31:</b> Year of the Goat 12 card tarot pull, $30 <span>See the offer</span></a>
 
 	<header class="top">
 		<div class="wrap">
@@ -71,6 +77,7 @@
 					<p class="moon" hidden><svg viewBox="-22 -22 44 44" aria-hidden="true"><circle r="20" fill="#27170f"/><path class="lit" fill="#f6ecd6"/><circle r="20" fill="none" stroke="#27170f" stroke-width="1.5"/></svg><span></span></p>
 				</div>
 				<p style="margin-top:1.75rem">The times below are for <strong>video and phone readings</strong>. For in-person readings, weekend appointments, or anything special, please <a href="#contact">send me a message</a> through the contact form and we will find a time that works.</p>
+				<p data-offer>The <a href="year-of-the-goat.html">Year of the Goat Tarot Pull</a> comes by email, so it doesn't need a time.</p>
 				<div class="booking" data-booking>
 					<p class="booking-loading">Checking the calendar…</p>
 					<p class="booking-fallback">Online booking is paused right now. To book a reading, <a href="#contact">send me a message</a> with the kind of reading you would like and a few days and times that work for you, and I will get back to you as soon as I can.</p>

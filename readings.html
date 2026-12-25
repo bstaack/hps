@@ -24,7 +24,11 @@
 
 	<link rel="preload" href="assets/fonts/im-fell-double-pica-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="stylesheet" href="assets/css/site.css">
-	<script>document.documentElement.classList.add('js');</script>
+	<script>
+		document.documentElement.classList.add('js');
+		// Year of the Goat offer: everything marked data-offer shows only until the end of January 31, 2027, Eastern Time
+		if (Date.now() < Date.UTC(2027, 1, 1, 5)) document.documentElement.classList.add('offer-on');
+	</script>
 	<script>
 		// These sections moved. Old links to them still work.
 		var moved = { '#book': 'book.html', '#youtube': 'index.html#youtube' }[location.hash];
@@ -50,6 +54,8 @@
 </head>
 <body>
 	<a class="skip" href="#main">Skip to the page</a>
+
+	<a class="offer-bar" href="year-of-the-goat.html" data-offer><b>Through January 31:</b> Year of the Goat 12 card tarot pull, $30 <span>See the offer</span></a>
 
 	<header class="top">
 		<div class="wrap">
@@ -91,6 +97,7 @@
 					<div>
 						<h3>In person, video or phone</h3>
 						<ul class="prices">
+						<li data-offer><div class="price-row"><span><a href="year-of-the-goat.html">Year of the Goat Tarot Pull</a></span><span>$30</span></div><p>12 cards for 2027, sent to you by email. Only through January 31.</p></li>
 						<li><div class="price-row"><a href="book.html?session=session-25">25 minute reading</a><span>$35</span></div><p>Mediumship and tarot.</p></li>
 						<li><div class="price-row"><a href="book.html?session=session-25-charms">25 minutes with Magickal Charms</a><span>$60</span></div><p>A reading, plus a charm box of personal spells made for the goals that came up in it.</p></li>
 						<li><div class="price-row"><a href="book.html?session=session-50">50 minute reading</a><span>$60</span></div><p>A longer mediumship and tarot reading.</p></li>
