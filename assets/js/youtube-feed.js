@@ -39,7 +39,7 @@
 
 	function group(heading, listClass, videos) {
 		var wrap = make('div', 'yt-group'),
-			title = make('h4', 'yt-heading', heading),
+			title = make('h3', 'yt-heading', heading),
 			list = make('div', listClass);
 
 		videos.forEach(function(video) { list.appendChild(card(video)); });

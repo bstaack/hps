@@ -1,9 +1,10 @@
 /*
-	Online booking for readings. Fills the [data-booking] element on readings.html using
+	Online booking for readings. Fills the [data-booking] element on book.html using
 	the Netlify function in netlify/functions/booking.mjs, which reads Haley's hours from Sanity.
 
 	Steps: choose a session -> a day -> a time -> your details -> booked.
-	If booking is closed or not set up, the element's fallback text (send a message) stays.
+	A link such as book.html?session=session-25 opens with that session already chosen.
+	If booking is closed or not set up, the element's fallback text (send a message) shows.
 	After a booking, the details are also sent through the hidden Netlify "booking" form,
 	so Haley gets an email the same way she does for the contact form.
 */
@@ -22,34 +23,58 @@
 		days = {},         // "YYYY-MM-DD" -> [iso starts] for the shown month
 		date = null,
 		start = null,
-		loadToken = 0;
+		loadToken = 0,
+		notice = '',       // shown above the calendar, e.g. when a time was just taken
+		draft = {};        // what the visitor has typed, kept when the steps are redrawn
 
 	var app = el('div', { className: 'booking-app' });
 
+	root.classList.add('is-loading');
 	fetch(API)
 		.then(function(res) { return res.json(); })
 		.then(function(data) {
+			root.classList.remove('is-loading');
 			if (!data || !data.open || !data.sessionTypes || !data.sessionTypes.length) return;
 			setup = data;
 			root.classList.add('is-open');
 			root.appendChild(app);
-			render();
+			var wanted = new URLSearchParams(location.search).get('session');
+			setup.sessionTypes.forEach(function(s) { if (s.id === wanted) chooseSession(s); });
+			if (!session) render();
 		})
-		.catch(function(error) { console.warn('booking:', error); });
+		.catch(function(error) {
+			root.classList.remove('is-loading');
+			console.warn('booking:', error);
+		});
+
+	function chooseSession(s) {
+		if (session === s) return;
+		session = s; date = null; start = null; days = {}; notice = '';
+		month = month || setup.firstDate.slice(0, 7);
+		loadMonth();
+	}
 
 	// ---------- rendering
 
 	function render() {
+		var focused = document.activeElement && app.contains(document.activeElement) && document.activeElement.getAttribute('data-key');
 		clear(app);
 		app.appendChild(step(1, 'Choose a session', sessionPicker()));
+		if (notice) app.appendChild(el('p', { className: 'booking-error', role: 'alert' }, notice));
 		if (session) app.appendChild(step(2, 'Choose a day', calendar()));
 		if (session && date) app.appendChild(step(3, 'Choose a time', timePicker()));
 		if (session && date && start) app.appendChild(step(4, 'Your details', detailsForm()));
+
+		// Redrawing replaces the button just pressed, so put keyboard focus back on it.
+		if (focused) {
+			var again = app.querySelector('[data-key="' + focused + '"]');
+			if (again) again.focus({ preventScroll: true });
+		}
 	}
 
 	function step(number, title, body) {
-		return el('div', { className: 'booking-step' }, [
-			el('h4', { className: 'booking-step-title' }, [el('span', { className: 'booking-step-number' }, String(number)), title]),
+		return el('div', { className: 'booking-step booking-step-' + number }, [
+			el('h2', { className: 'booking-step-title' }, [el('span', { className: 'booking-step-number' }, String(number)), title]),
 			body
 		]);
 	}
@@ -60,13 +85,8 @@
 				type: 'button',
 				className: 'booking-session' + (session === s ? ' is-selected' : ''),
 				'aria-pressed': String(session === s),
-				onclick: function() {
-					if (session === s) return;
-					session = s; date = null; start = null; days = {};
-					month = month || setup.firstDate.slice(0, 7);
-					render();
-					loadMonth();
-				}
+				'data-key': 'session-' + s.id,
+				onclick: function() { chooseSession(s); }
 			}, [
 				el('span', { className: 'booking-session-title' }, s.title),
 				el('span', { className: 'booking-session-meta' }, [s.durationMinutes + ' min', s.price].filter(Boolean).join(' · ')),
@@ -93,21 +113,22 @@
 				type: 'button',
 				className: 'booking-day' + (open ? ' is-open' : '') + (key === date ? ' is-selected' : ''),
 				disabled: !open,
+				'data-key': 'day-' + key,
 				'aria-label': longDate(key) + (open ? '' : ', no times available'),
-				onclick: (function(key) { return function() { date = key; start = null; render(); }; })(key)
+				onclick: (function(key) { return function() { date = key; start = null; notice = ''; render(); scrollTo('.booking-step-3', 'nearest'); }; })(key)
 			}, String(d)));
 		}
 
 		var hasAny = !loading && Object.keys(days).length > 0;
 		return el('div', { className: 'booking-calendar' + (loading ? ' is-loading' : '') }, [
 			el('div', { className: 'booking-month' }, [
-				el('button', { type: 'button', className: 'booking-nav', disabled: month <= first, 'aria-label': 'Previous month', onclick: function() { changeMonth(-1); } }, '‹'),
+				el('button', { type: 'button', className: 'booking-nav', disabled: month <= first, 'aria-label': 'Previous month', 'data-key': 'prev', onclick: function() { changeMonth(-1); } }, '‹'),
 				el('span', { className: 'booking-month-name' }, monthName(month)),
-				el('button', { type: 'button', className: 'booking-nav', disabled: month >= last, 'aria-label': 'Next month', onclick: function() { changeMonth(1); } }, '›')
+				el('button', { type: 'button', className: 'booking-nav', disabled: month >= last, 'aria-label': 'Next month', 'data-key': 'next', onclick: function() { changeMonth(1); } }, '›')
 			]),
 			grid,
 			el('p', { className: 'booking-note' }, loading ? 'Checking availability…'
-				: hasAny ? 'Highlighted days have open times.'
+				: hasAny ? 'Outlined days have open times.'
 				: month < last ? 'No open times this month. Try the next month.'
 				: 'No open times right now. Please send me a message below.')
 		]);
@@ -122,7 +143,8 @@
 					type: 'button',
 					className: 'booking-time' + (iso === start ? ' is-selected' : ''),
 					'aria-pressed': String(iso === start),
-					onclick: function() { start = iso; render(); scrollTo('.booking-form'); }
+					'data-key': 'time-' + iso,
+					onclick: function() { start = iso; notice = ''; render(); scrollTo('.booking-step-4'); }
 				}, timeLabel(iso, setup.timeZone));
 			}))
 		]);
@@ -140,7 +162,7 @@
 				el('label', {}, 'How would you like your reading?'),
 				el('div', { className: 'booking-formats' }, formats.map(function(f, i) {
 					return el('span', {}, [
-						el('input', { type: 'radio', id: 'booking-format-' + f, name: 'format', value: f, checked: i === 0 }),
+						el('input', { type: 'radio', id: 'booking-format-' + f, name: 'format', value: f, checked: draft.format ? draft.format === f : i === 0 }),
 						el('label', { htmlFor: 'booking-format-' + f }, FORMAT_LABELS[f] || f)
 					]);
 				}))
@@ -157,6 +179,12 @@
 		]));
 		form.appendChild(error);
 		form.appendChild(el('ul', { className: 'actions' }, [el('li', {}, submit)]));
+
+		// Put back anything typed before the steps were redrawn, and remember new typing.
+		['name', 'email', 'phone', 'message'].forEach(function(name) {
+			if (draft[name]) form.querySelector('[name="' + name + '"]').value = draft[name];
+		});
+		form.oninput = form.onchange = function(e) { if (e.target.name !== 'website') draft[e.target.name] = e.target.value; };
 
 		function value(name) { return form.querySelector('[name="' + name + '"]').value; }
 
@@ -186,8 +214,10 @@
 					if (res.status === 201) return booked(res.body.booking, data);
 					if (res.body && res.body.error === 'taken') {
 						start = null;
+						notice = res.body.message;
 						loadMonth();
-						return showError(res.body.message);
+						scrollTo('.booking-error');
+						return;
 					}
 					showError((res.body && (res.body.message || res.body.error)) || 'Something went wrong. Please try again.');
 				})
@@ -209,12 +239,12 @@
 
 		clear(app);
 		app.appendChild(el('div', { className: 'booking-done' }, [
-			el('h4', {}, '✨ You\'re booked! ✨'),
-			el('p', {}, when + ' · ' + (FORMAT_LABELS[data.format] || data.format)),
+			el('h2', {}, 'You\'re booked'),
+			el('p', { className: 'when' }, when + ' · ' + (FORMAT_LABELS[data.format] || data.format)),
 			el('p', {}, 'Thank you, ' + data.name.trim() + '. I will reach out at ' + data.email.trim() +
 				' before your reading with the details. If you need to change or cancel, just send me a message.'),
 			el('button', { type: 'button', className: 'button', onclick: function() {
-				session = null; date = null; start = null; days = {}; render();
+				session = null; date = null; start = null; days = {}; draft.message = ''; render();
 			} }, 'Book another')
 		]));
 		scrollTo('.booking-done');
@@ -328,9 +358,10 @@
 
 	function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
 	function pad(n) { return (n < 10 ? '0' : '') + n; }
-	function scrollTo(selector) {
-		var target = root.querySelector(selector);
-		if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	function scrollTo(selector, block) {
+		var target = root.querySelector(selector),
+			still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (target && target.scrollIntoView) target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: block || 'start' });
 	}
 
 })();
