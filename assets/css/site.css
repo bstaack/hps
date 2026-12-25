@@ -164,13 +164,13 @@ input[type="submit"]:disabled { opacity: .6; cursor: default; }
 .haunted img { width: 100%; }
 .haunted .big { font: 400 clamp(1.6rem, 2.6vw, 2.35rem)/1.28 var(--display); max-width: 24em; }
 .haunted-text { padding-inline: var(--gutter); }
-.haunted .second { width: 72%; margin-left: auto; }
+.haunted .second { width: 62%; margin-left: auto; }
 @media (min-width: 860px) {
-	.haunted { grid-template-columns: 41vw minmax(0, 1fr); gap: 0 5vw; }
+	.haunted { grid-template-columns: 41vw minmax(0, 1fr); gap: 0 5vw; align-items: start; }
 	.haunted .first { grid-area: 1 / 1 / 3 / 2; }
-	.haunted .first img { height: 49vw; object-fit: cover; object-position: 0 100%; }
+	.haunted .first img { height: 51vw; object-fit: cover; object-position: 50% 20%; }
 	.haunted-text { grid-area: 1 / 2; padding: 1rem max(var(--gutter), calc((100vw - 78rem) / 2 + var(--gutter))) 3rem 0; }
-	.haunted .second { grid-area: 2 / 2; align-self: end; width: 40vw; margin: 0 0 -3rem -13vw; position: relative; box-shadow: 0 0 0 .75rem var(--night); }
+	.haunted .second { grid-area: 2 / 2; align-self: end; width: 21vw; margin: 0 0 0 -9vw; position: relative; box-shadow: 0 0 0 .75rem var(--night); }
 }
 
 /* Photo beside text */
