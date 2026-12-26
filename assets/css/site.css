@@ -114,6 +114,8 @@ input[type="submit"]:disabled { opacity: .6; cursor: default; }
 .moon { display: flex; align-items: center; gap: .8rem; margin: 0; font: italic 400 1.25rem/1.2 var(--display); }
 .moon svg { width: 3.25rem; height: 3.25rem; flex: none; }
 .moon[hidden] { display: none; }
+.moon-text span { display: block; }
+.moon-text .sign { margin-top: .2rem; }
 .columns { display: grid; gap: 2.5rem 0; padding-top: 2.25rem; }
 @media (min-width: 860px) {
 	.columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
