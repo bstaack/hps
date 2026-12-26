@@ -8,13 +8,14 @@
 .booking-app { display: grid; gap: 2.75rem clamp(2rem, 5vw, 4.5rem); }
 @media (min-width: 860px) {
 	.booking-app { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-	.booking-step-1, .booking-step-4, .booking-done, .booking-app > .booking-error { grid-column: 1 / -1; }
+	.booking-step-choice, .booking-step-length, .booking-step-charms, .booking-step-details, .booking-total, .booking-done, .booking-app > .booking-error { grid-column: 1 / -1; }
 }
-.booking-step, .booking-done { scroll-margin-top: .5rem; }
+.booking-step, .booking-total, .booking-done { scroll-margin-top: .5rem; }
 .booking-step-title { font: 400 1.6rem/1.2 var(--display); margin: 0 0 1rem; }
-.booking-step-number { display: none; }
+.booking-info { margin: 0 0 1.25rem; }
+.booking-total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1.5rem; max-width: none; margin: 0; padding-block: 1rem; border-block: 1px solid var(--ink); font: 500 1.3rem/1.4 var(--body); font-variant-numeric: lining-nums; }
 .booking-note { font-size: 1.0625rem; color: var(--ink-soft); margin: 1rem 0 0; }
-.booking-step-3 .booking-note { margin: 0 0 1rem; }
+.booking-step-time .booking-note { margin: 0 0 1rem; }
 .booking-error { color: #8a1420; }
 
 .booking button:not(.button) {

@@ -2,8 +2,13 @@
 	Online booking for readings. Fills the [data-booking] element on book.html using
 	the Netlify function in netlify/functions/booking.mjs, which reads Haley's hours from Sanity.
 
-	Steps: choose a session -> a day -> a time -> your details -> booked.
-	A link such as book.html?session=session-25 opens with that session already chosen.
+	Steps: what to book -> (for a reading: how long, then charms or not) -> a day -> a time -> your details -> booked.
+
+	Each length, with and without charms, is its own session type in Sanity. The ones with the ids
+	session-<minutes> and session-<minutes>-charms are gathered here under one "Reading" choice.
+	Any other session type gets its own choice in the first step.
+
+	book.html?session=reading opens with Reading chosen; a session type's id, such as session-tarot, works too.
 	If booking is closed or not set up, the element's fallback text (send a message) shows.
 	After a booking, the details are also sent through the hidden Netlify "booking" form,
 	so Haley gets an email the same way she does for the contact form.
@@ -18,7 +23,11 @@
 	var WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 	var setup = null,
-		session = null,
+		choices = [],      // the first step: { id, title, meta, description } plus lengths (Reading) or session
+		choice = null,
+		length = null,     // { base, charms } for a reading, where charms may be missing
+		charms = null,     // true or false once answered
+		session = null,    // the session type all of the above comes to
 		month = null,      // "YYYY-MM"
 		days = {},         // "YYYY-MM-DD" -> [iso starts] for the shown month
 		date = null,
@@ -38,22 +47,91 @@
 			setup = data;
 			root.classList.add('is-open');
 			root.appendChild(app);
-			var wanted = new URLSearchParams(location.search).get('session');
-			setup.sessionTypes.forEach(function(s) { if (s.id === wanted) chooseSession(s); });
-			if (!session) render();
+			choices = listChoices(setup.sessionTypes);
+			openWith(new URLSearchParams(location.search).get('session'));
 		})
 		.catch(function(error) {
 			root.classList.remove('is-loading');
 			console.warn('booking:', error);
 		});
 
-	function chooseSession(s) {
-		if (session !== s) {
-			session = s; date = null; start = null; days = {}; notice = '';
-			month = month || setup.firstDate.slice(0, 7);
-			loadMonth();
+	// ---------- choosing what to book
+
+	function listChoices(types) {
+		var byId = {}, lengths = [], list = [];
+		types.forEach(function(s) { byId[s.id] = s; });
+		types.forEach(function(s) {
+			var part = /^session-\d+(-charms)?$/.exec(s.id);
+			if (part && !part[1]) {
+				if (!lengths.length) list.push({ id: 'reading', title: 'Reading', lengths: lengths });
+				lengths.push({ base: s, charms: byId[s.id + '-charms'] });
+			}
+			else if (!part || !byId[s.id.replace('-charms', '')])
+				list.push({ id: s.id, title: s.title, meta: [s.durationMinutes + ' min', s.price].filter(Boolean).join(' · '), description: s.description, session: s });
+		});
+		if (lengths.length) {
+			lengths.sort(function(a, b) { return a.base.durationMinutes - b.base.durationMinutes; });
+			var cheapest = lengths.map(function(l) { return l.base; }).filter(function(s) { return dollars(s.price) !== null; })
+					.sort(function(a, b) { return dollars(a.price) - dollars(b.price); })[0],
+				reading = list.filter(function(c) { return c.lengths; })[0];
+			reading.meta = cheapest ? (lengths.length > 1 ? 'Starting at ' : '') + cheapest.price : '';
+			reading.description = 'Mediumship and tarot, ' + lengths.map(function(l) { return l.base.durationMinutes; }).join(' or ') + ' minutes.';
 		}
-		scrollTo('.booking-step-2');
+		return list;
+	}
+
+	function openWith(id) {
+		choices.forEach(function(c) {
+			if (c.id === id) choose(c);
+			(c.lengths || []).forEach(function(l) {
+				if (l.base.id !== id && !(l.charms && l.charms.id === id)) return;
+				choice = c;
+				if (l.base.id !== id) charms = true;
+				chooseLength(l);
+			});
+		});
+		if (!choice) render();
+	}
+
+	function choose(c) {
+		choice = c;
+		if (c.lengths) {
+			if (c.lengths.length === 1) return chooseLength(c.lengths[0]);
+			settle(length && pick());
+			if (!session) scrollTo('.booking-step-length', 'nearest');
+		}
+		else settle(c.session);
+	}
+
+	function chooseLength(l) {
+		length = l;
+		settle(pick());
+		if (!session) scrollTo('.booking-step-charms', 'nearest');
+	}
+
+	function chooseCharms(answer) {
+		charms = answer;
+		settle(pick());
+	}
+
+	// The session type for the chosen length and charms, or null while the charms question is open.
+	function pick() {
+		if (!length.charms) return length.base;
+		return charms === null ? null : charms ? length.charms : length.base;
+	}
+
+	// Adding or removing charms doesn't change the length, so the day and time already picked still hold.
+	function settle(s) {
+		var same = s && session && s.durationMinutes === session.durationMinutes,
+			picked = same && start;
+		session = s || null;
+		if (same) render();
+		else {
+			date = null; start = null; days = {}; notice = '';
+			if (session) { month = month || setup.firstDate.slice(0, 7); loadMonth(); }
+			else { loadToken++; render(); }
+		}
+		if (session) scrollTo('.booking-total', picked ? 'nearest' : 'start');
 	}
 
 	// ---------- rendering
@@ -61,11 +139,14 @@
 	function render() {
 		var focused = document.activeElement && app.contains(document.activeElement) && document.activeElement.getAttribute('data-key');
 		clear(app);
-		app.appendChild(step(1, 'Choose a session', sessionPicker()));
+		app.appendChild(step('choice', 'What would you like to book?', choicePicker()));
+		if (choice && choice.lengths && choice.lengths.length > 1) app.appendChild(step('length', 'How long would you like?', lengthPicker()));
+		if (choice && choice.lengths && length && length.charms) app.appendChild(step('charms', 'Would you like to add Magickal Charms?', charmsPicker()));
+		if (session) app.appendChild(el('p', { className: 'booking-total' }, [el('span', {}, sessionName()), el('strong', {}, session.price || '')]));
 		if (notice) app.appendChild(el('p', { className: 'booking-error', role: 'alert' }, notice));
-		if (session) app.appendChild(step(2, 'Choose a day', calendar()));
-		if (session && date) app.appendChild(step(3, 'Choose a time', timePicker()));
-		if (session && date && start) app.appendChild(step(4, 'Your details', detailsForm()));
+		if (session) app.appendChild(step('day', 'Choose a day', calendar()));
+		if (session && date) app.appendChild(step('time', 'Choose a time', timePicker()));
+		if (session && date && start) app.appendChild(step('details', 'Your details', detailsForm()));
 
 		// Redrawing replaces the button just pressed, so put keyboard focus back on it.
 		if (focused) {
@@ -74,27 +155,61 @@
 		}
 	}
 
-	function step(number, title, body) {
-		return el('div', { className: 'booking-step booking-step-' + number }, [
-			el('h2', { className: 'booking-step-title' }, [el('span', { className: 'booking-step-number' }, String(number)), title]),
+	function step(name, title, body) {
+		return el('div', { className: 'booking-step booking-step-' + name }, [
+			el('h2', { className: 'booking-step-title' }, title),
 			body
 		]);
 	}
 
-	function sessionPicker() {
-		return el('div', { className: 'booking-sessions' }, setup.sessionTypes.map(function(s) {
-			return el('button', {
-				type: 'button',
-				className: 'booking-session' + (session === s ? ' is-selected' : ''),
-				'aria-pressed': String(session === s),
-				'data-key': 'session-' + s.id,
-				onclick: function() { chooseSession(s); }
-			}, [
-				el('span', { className: 'booking-session-title' }, s.title),
-				el('span', { className: 'booking-session-meta' }, [s.durationMinutes + ' min', s.price].filter(Boolean).join(' · ')),
-				s.description ? el('span', { className: 'booking-session-desc' }, s.description) : null
-			]);
+	function option(key, selected, title, meta, description, onclick) {
+		return el('button', {
+			type: 'button',
+			className: 'booking-session' + (selected ? ' is-selected' : ''),
+			'aria-pressed': String(selected),
+			'data-key': key,
+			onclick: onclick
+		}, [
+			el('span', { className: 'booking-session-title' }, title),
+			el('span', { className: 'booking-session-meta' }, meta || ''),
+			description ? el('span', { className: 'booking-session-desc' }, description) : null
+		]);
+	}
+
+	function choicePicker() {
+		return el('div', { className: 'booking-sessions' }, choices.map(function(c) {
+			return option('choice-' + c.id, choice === c, c.title, c.meta, c.description, function() { choose(c); });
 		}));
+	}
+
+	function lengthPicker() {
+		return el('div', { className: 'booking-sessions' }, choice.lengths.map(function(l) {
+			return option('length-' + l.base.durationMinutes, length === l, l.base.durationMinutes + ' minutes', l.base.price, '', function() { chooseLength(l); });
+		}));
+	}
+
+	function charmsPicker() {
+		var before = dollars(length.base.price), after = dollars(length.charms.price),
+			extra = before !== null && after !== null ? '+$' + (after - before) : length.charms.price;
+		return el('div', {}, [
+			el('p', { className: 'booking-info' }, 'After your reading, I put together a charm box of personal spells for the goals that came up in it. ' +
+				'Each one is crafted with intention and includes everything you need to begin your magickal work.'),
+			el('div', { className: 'booking-sessions' }, [
+				option('charms-yes', charms === true, 'Yes, add charms', extra, '', function() { chooseCharms(true); }),
+				option('charms-no', charms === false, 'No, just the reading', '', '', function() { chooseCharms(false); })
+			])
+		]);
+	}
+
+	function sessionName() {
+		if (!choice.lengths) return session.title;
+		return length.base.durationMinutes + ' minute reading' + (session === length.charms ? ' with Magickal Charms' : '');
+	}
+
+	// "$35" -> 35, or null if the price is written some other way
+	function dollars(price) {
+		var m = /^\$(\d+(?:\.\d+)?)$/.exec((price || '').trim());
+		return m ? Number(m[1]) : null;
 	}
 
 	function calendar() {
@@ -117,7 +232,7 @@
 				disabled: !open,
 				'data-key': 'day-' + key,
 				'aria-label': longDate(key) + (open ? '' : ', no times available'),
-				onclick: (function(key) { return function() { date = key; start = null; notice = ''; render(); scrollTo('.booking-step-3', 'nearest'); }; })(key)
+				onclick: (function(key) { return function() { date = key; start = null; notice = ''; render(); scrollTo('.booking-step-time', 'nearest'); }; })(key)
 			}, String(d)));
 		}
 
@@ -146,7 +261,7 @@
 					className: 'booking-time' + (iso === start ? ' is-selected' : ''),
 					'aria-pressed': String(iso === start),
 					'data-key': 'time-' + iso,
-					onclick: function() { start = iso; notice = ''; render(); scrollTo('.booking-step-4'); }
+					onclick: function() { start = iso; notice = ''; render(); scrollTo('.booking-step-details'); }
 				}, timeLabel(iso, setup.timeZone));
 			}))
 		]);
@@ -158,7 +273,7 @@
 			submit = el('input', { type: 'submit', className: 'primary', value: 'Book my reading' }),
 			form = el('form', { className: 'booking-form', noValidate: true });
 
-		form.appendChild(el('p', { className: 'booking-summary' }, summary(session, start)));
+		form.appendChild(el('p', { className: 'booking-summary' }, summary(start) + (session.price ? ' · ' + session.price : '')));
 		form.appendChild(el('div', { className: 'fields' }, [
 			el('div', { className: 'field' }, [
 				el('label', {}, 'How would you like your reading?'),
@@ -235,7 +350,7 @@
 	}
 
 	function booked(booking, data) {
-		var when = summary(session, booking.start);
+		var when = summary(booking.start);
 		notifyHaley(data, whenText(booking.start));
 		if (window.gtag) gtag('event', 'conversion', { send_to: 'AW-10870091583/KL2DCJLiiLYDEL_eob8o' });
 
@@ -246,7 +361,7 @@
 			el('p', {}, 'Thank you, ' + data.name.trim() + '. I will reach out at ' + data.email.trim() +
 				' before your reading with the details. If you need to change or cancel, just send me a message.'),
 			el('button', { type: 'button', className: 'button', onclick: function() {
-				session = null; date = null; start = null; days = {}; draft.message = ''; render();
+				choice = null; length = null; charms = null; session = null; date = null; start = null; days = {}; draft.message = ''; render();
 			} }, 'Book another')
 		]));
 		scrollTo('.booking-done');
@@ -308,8 +423,8 @@
 
 	// ---------- formatting
 
-	function summary(s, iso) {
-		return s.title + ' · ' + whenText(iso);
+	function summary(iso) {
+		return sessionName() + ' · ' + whenText(iso);
 	}
 
 	function whenText(iso) {
