@@ -111,16 +111,19 @@ async function handlePost(sanity, request) {
 	};
 	const id = await sanity.create(booking);
 
-	// Two people could book the same time at once. The earliest-created booking keeps it;
-	// any later one removes itself and the visitor is asked to pick another time.
+	// Two people could book at once. The earliest-created booking keeps the time, and the day's last
+	// place; any later one removes itself and the visitor is asked to pick another time.
 	const nearby = await sanity.query(
 		`*[_type == "booking" && status != "cancelled" && dateTime(start) < dateTime($before) && dateTime(end) > dateTime($after)] | order(_createdAt asc, _id asc){_id, start, end}`,
-		{ before: addMinutes(end, settings.bufferMinutes), after: addMinutes(start, -(settings.bufferMinutes || 0)) }
+		{ before: `${addDays(date, 2)}T00:00:00Z`, after: `${addDays(date, -1)}T00:00:00Z` }
 	);
 	const winner = nearby.find((b) => overlaps(b, { start, end }, settings.bufferMinutes || 0));
-	if (winner && winner._id !== id) {
+	const timeTaken = winner && winner._id !== id;
+	const dayFull = settings.maxPerDay
+		&& nearby.filter((b) => zonedDate(Date.parse(b.start)) === date).findIndex((b) => b._id === id) >= settings.maxPerDay;
+	if (timeTaken || dayFull) {
 		await sanity.mutate([{ delete: { id } }]);
-		return json({ error: "taken", message: "Sorry, that time was just taken. Please pick another." }, 409);
+		return json({ error: "taken", message: `Sorry, that ${timeTaken ? "time was just taken" : "day just filled up"}. Please pick another.` }, 409);
 	}
 
 	return json({ booking: { id, start, end, sessionTitle: session.title, format, timeZone: TIME_ZONE } }, 201);
@@ -176,7 +179,6 @@ function sanityClient() {
 
 const validDate = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value || "") ? value : null);
 const clean = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
-const addMinutes = (iso, minutes = 0) => new Date(Date.parse(iso) + minutes * 60 * 1000).toISOString();
 
 function json(body, status = 200) {
 	return new Response(JSON.stringify(body), {
