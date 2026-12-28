@@ -382,9 +382,10 @@
 	// The screen after booking when a deposit is due. The note says who is paying and for when, so Haley can match it.
 	function depositDue(booking, data, when) {
 		var amount = money(booking.deposit),
-			note = ('Deposit for ' + data.name.trim() + ', ' + data.email.trim() + ', ' + longDate(dateIn(booking.start, setup.timeZone)) + ' at ' + timeLabel(booking.start, setup.timeZone)).slice(0, 280),
-			// Venmo's site turns plain spaces into "+" on the way to the app, so the link uses non-breaking ones.
-			link = 'https://venmo.com/' + encodeURIComponent(booking.venmo) + '?txn=pay&amount=' + booking.deposit.toFixed(2) + '&note=' + encodeURIComponent(note.replace(/ /g, '\u00a0'));
+			slot = longDate(dateIn(booking.start, setup.timeZone)) + ' at ' + timeLabel(booking.start, setup.timeZone),
+			note = ('Deposit for ' + data.name.trim() + ', ' + data.email.trim() + ', ' + slot).slice(0, 280),
+			// Venmo shows the spaces in this note as "+", but left it blank with non-breaking spaces and the email in it.
+			link = 'https://venmo.com/' + encodeURIComponent(booking.venmo) + '?txn=pay&amount=' + booking.deposit.toFixed(2) + '&note=' + encodeURIComponent('Deposit for ' + data.name.trim() + ', ' + slot);
 		return [
 			el('h2', {}, 'One more step: your deposit'),
 			el('p', { className: 'when' }, when + ' · ' + (FORMAT_LABELS[data.format] || data.format)),
