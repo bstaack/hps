@@ -379,11 +379,12 @@
 		scrollTo('.booking-done');
 	}
 
-	// The screen after booking when a deposit is due. Venmo notes can be public, so the note only says who and when.
+	// The screen after booking when a deposit is due. The note says who is paying and for when, so Haley can match it.
 	function depositDue(booking, data, when) {
 		var amount = money(booking.deposit),
-			note = 'Deposit for ' + data.name.trim() + ', ' + longDate(dateIn(booking.start, setup.timeZone)) + ' at ' + timeLabel(booking.start, setup.timeZone),
-			link = 'https://venmo.com/' + encodeURIComponent(booking.venmo) + '?txn=pay&amount=' + booking.deposit.toFixed(2) + '&note=' + encodeURIComponent(note);
+			note = ('Deposit for ' + data.name.trim() + ', ' + data.email.trim() + ', ' + longDate(dateIn(booking.start, setup.timeZone)) + ' at ' + timeLabel(booking.start, setup.timeZone)).slice(0, 280),
+			// Venmo's site turns plain spaces into "+" on the way to the app, so the link uses non-breaking ones.
+			link = 'https://venmo.com/' + encodeURIComponent(booking.venmo) + '?txn=pay&amount=' + booking.deposit.toFixed(2) + '&note=' + encodeURIComponent(note.replace(/ /g, '\u00a0'));
 		return [
 			el('h2', {}, 'One more step: your deposit'),
 			el('p', { className: 'when' }, when + ' · ' + (FORMAT_LABELS[data.format] || data.format)),
@@ -391,6 +392,7 @@
 			el('p', {}, [el('a', { className: 'btn', href: link, target: '_blank', rel: 'noopener' }, 'Pay ' + amount + ' on Venmo')]),
 			el('p', {}, ['If the button doesn\'t open Venmo, send ', el('strong', {}, amount), ' to ', el('strong', {}, '@' + booking.venmo),
 				' and put this in the note: ', el('strong', {}, note), '. Please keep this page open until you have paid.']),
+			el('p', {}, 'Other people may be able to see Venmo notes, so choose Private in Venmo if you would like to keep yours between us.'),
 			el('p', {}, 'Once it arrives, I will confirm with you at ' + data.email.trim() + '. If you don\'t use Venmo, or need to change something, just send me a message.'),
 			el('p', { className: 'booking-note' }, DEPOSIT_TERMS)
 		];
