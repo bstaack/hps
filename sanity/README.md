@@ -17,6 +17,25 @@ The website side lives in `netlify/functions/booking.mjs` (finds open times and 
 readings.html). When someone books, the website also submits the hidden Netlify form named
 `booking`, which is what emails Haley.
 
+## Planned, not built yet: deposits
+
+Decided December 2026. Don't start until Haley's family asks for it.
+
+- Use PayPal Checkout on the booking page, with the Venmo button (PayPal and cards can be offered too).
+- People pay a **deposit**, not the full price. It is **non-refundable** but **transferable**.
+  Say so clearly next to the pay button and in the booking confirmation.
+- A time is only confirmed once the deposit is paid. Hold it while someone is paying, and let it go if they don't finish.
+- Show the deposit on the booking in the Studio.
+
+Still to settle before building:
+- The deposit amount, and whether it is the same for every session.
+- What "transferable" covers: another date, another person, or both, and how much notice is needed.
+- Whether the Clarifying Tarot Pull and any email-only offers need a deposit.
+- Confirm with PayPal that these services are allowed on the account.
+
+Needed: a PayPal Business account, with its keys saved in Netlify as secret environment variables.
+Never put them in this repository, which is public. Test with PayPal's sandbox first.
+
 ## Setup
 
 Sanity project: **Haley Staack** (`wmz0l5l0`), dataset `production` (private).
