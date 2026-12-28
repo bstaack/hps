@@ -384,8 +384,10 @@
 		var amount = money(booking.deposit),
 			slot = longDate(dateIn(booking.start, setup.timeZone)) + ' at ' + timeLabel(booking.start, setup.timeZone),
 			note = ('Deposit for ' + data.name.trim() + ', ' + data.email.trim() + ', ' + slot).slice(0, 280),
-			// Venmo shows the spaces in this note as "+", but left it blank with non-breaking spaces and the email in it.
-			link = 'https://venmo.com/' + encodeURIComponent(booking.venmo) + '?txn=pay&amount=' + booking.deposit.toFixed(2) + '&note=' + encodeURIComponent('Deposit for ' + data.name.trim() + ', ' + slot);
+			// Tested in the Venmo app: plain spaces show up as "+", non-breaking ones are fine, and an email address
+			// leaves the whole note blank. So the link's note has no email and only simple punctuation.
+			linkNote = ('Deposit for ' + data.name.trim() + ', ' + slot).replace(/&/g, 'and').replace(/[^\p{L}\p{M}\p{N} .,:'-]/gu, '').replace(/\s+/g, '\u00a0'),
+			link = 'https://venmo.com/' + encodeURIComponent(booking.venmo) + '?txn=pay&amount=' + booking.deposit.toFixed(2) + '&note=' + encodeURIComponent(linkNote);
 		return [
 			el('h2', {}, 'One more step: your deposit'),
 			el('p', { className: 'when' }, when + ' · ' + (FORMAT_LABELS[data.format] || data.format)),
