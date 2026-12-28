@@ -20,6 +20,8 @@
 
 	var API = '/.netlify/functions/booking';
 	var FORMAT_LABELS = { 'in-person': 'In person', video: 'Video call', phone: 'Phone call' };
+	var DEPOSIT_TERMS = 'The deposit goes toward the price of your reading. It is non-refundable, but it moves with you to a new date ' +
+		'if you let me know at least 24 hours before your appointment. With less notice, or if you miss your appointment, the deposit is lost.';
 	var WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 	var setup = null,
@@ -206,6 +208,9 @@
 		return length.base.durationMinutes + ' minute reading' + (session === length.charms ? ' with Magickal Charms' : '');
 	}
 
+	// 17.5 -> "$17.50", 30 -> "$30"
+	function money(amount) { return '$' + (amount % 1 ? amount.toFixed(2) : amount); }
+
 	// "$35" -> 35, or null if the price is written some other way
 	function dollars(price) {
 		var m = /^\$(\d+(?:\.\d+)?)$/.exec((price || '').trim());
@@ -270,7 +275,8 @@
 	function detailsForm() {
 		var formats = session.formats && session.formats.length ? session.formats : ['in-person', 'video', 'phone'],
 			error = el('p', { className: 'booking-error', role: 'alert' }),
-			submit = el('input', { type: 'submit', className: 'primary', value: 'Book my reading' }),
+			submitText = session.deposit ? 'Hold this time' : 'Book my reading',
+			submit = el('input', { type: 'submit', className: 'primary', value: submitText }),
 			form = el('form', { className: 'booking-form', noValidate: true });
 
 		form.appendChild(el('p', { className: 'booking-summary' }, summary(start) + (session.price ? ' · ' + session.price : '')));
@@ -293,6 +299,11 @@
 				el('label', { htmlFor: 'booking-website' }, 'Website'),
 				el('input', { type: 'text', id: 'booking-website', name: 'website', tabIndex: -1, autocomplete: 'off' })
 			])
+		]));
+		if (session.deposit) form.appendChild(el('div', { className: 'booking-deposit' }, [
+			el('p', {}, [el('strong', {}, 'A ' + money(session.deposit) + ' deposit by Venmo confirms your appointment.'),
+				' You can pay it on the next screen. I will hold this time for you, but it isn\'t confirmed until I receive the deposit.']),
+			el('p', {}, DEPOSIT_TERMS)
 		]));
 		form.appendChild(error);
 		form.appendChild(el('ul', { className: 'actions' }, [el('li', {}, submit)]));
@@ -344,7 +355,7 @@
 			function showError(text) {
 				error.textContent = text;
 				submit.disabled = false;
-				submit.value = 'Book my reading';
+				submit.value = submitText;
 			}
 		};
 		return form;
@@ -352,11 +363,11 @@
 
 	function booked(booking, data) {
 		var when = summary(booking.start);
-		notifyHaley(data, whenText(booking.start));
+		notifyHaley(data, whenText(booking.start), booking.deposit);
 		if (window.gtag) gtag('event', 'conversion', { send_to: 'AW-10870091583/KL2DCJLiiLYDEL_eob8o' });
 
 		clear(app);
-		app.appendChild(el('div', { className: 'booking-done' }, [
+		app.appendChild(el('div', { className: 'booking-done' }, booking.deposit ? depositDue(booking, data, when) : [
 			el('h2', {}, 'You\'re booked'),
 			el('p', { className: 'when' }, when + ' · ' + (FORMAT_LABELS[data.format] || data.format)),
 			el('p', {}, 'Thank you, ' + data.name.trim() + '. I will reach out at ' + data.email.trim() +
@@ -368,8 +379,25 @@
 		scrollTo('.booking-done');
 	}
 
+	// The screen after booking when a deposit is due. Venmo notes can be public, so the note only says who and when.
+	function depositDue(booking, data, when) {
+		var amount = money(booking.deposit),
+			note = 'Deposit for ' + data.name.trim() + ', ' + longDate(dateIn(booking.start, setup.timeZone)) + ' at ' + timeLabel(booking.start, setup.timeZone),
+			link = 'https://venmo.com/' + encodeURIComponent(booking.venmo) + '?txn=pay&amount=' + booking.deposit.toFixed(2) + '&note=' + encodeURIComponent(note);
+		return [
+			el('h2', {}, 'One more step: your deposit'),
+			el('p', { className: 'when' }, when + ' · ' + (FORMAT_LABELS[data.format] || data.format)),
+			el('p', {}, 'Thank you, ' + data.name.trim() + '. I am holding this time for you. Your appointment isn\'t confirmed until I receive your ' + amount + ' deposit.'),
+			el('p', {}, [el('a', { className: 'btn', href: link, target: '_blank', rel: 'noopener' }, 'Pay ' + amount + ' on Venmo')]),
+			el('p', {}, ['If the button doesn\'t open Venmo, send ', el('strong', {}, amount), ' to ', el('strong', {}, '@' + booking.venmo),
+				' and put this in the note: ', el('strong', {}, note), '. Please keep this page open until you have paid.']),
+			el('p', {}, 'Once it arrives, I will confirm with you at ' + data.email.trim() + '. If you don\'t use Venmo, or need to change something, just send me a message.'),
+			el('p', { className: 'booking-note' }, DEPOSIT_TERMS)
+		];
+	}
+
 	// Sends the booking through the hidden Netlify form so it arrives in Haley's email.
-	function notifyHaley(data, when) {
+	function notifyHaley(data, when, deposit) {
 		var fields = {
 			'form-name': 'booking',
 			name: data.name,
@@ -378,6 +406,7 @@
 			session: session.title,
 			when: when,
 			format: FORMAT_LABELS[data.format] || data.format,
+			deposit: deposit ? money(deposit) + ' by Venmo, not confirmed until it arrives' : '',
 			message: data.message
 		};
 		var body = Object.keys(fields).map(function(k) {

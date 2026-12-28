@@ -1,4 +1,5 @@
 import {CalendarIcon} from '@sanity/icons/Calendar'
+import {CreditCardIcon} from '@sanity/icons/CreditCard'
 import {ClockIcon} from '@sanity/icons/Clock'
 import {CloseCircleIcon} from '@sanity/icons/CloseCircle'
 import {UserIcon} from '@sanity/icons/User'
@@ -8,6 +9,16 @@ export const structure = (S) =>
   S.list()
     .title('Readings')
     .items([
+      S.listItem()
+        .title('Waiting for deposit')
+        .icon(CreditCardIcon)
+        .child(
+          S.documentList()
+            .title('Waiting for deposit')
+            .schemaType('booking')
+            .filter('_type == "booking" && status == "pending"')
+            .defaultOrdering([{field: 'createdAt', direction: 'asc'}]),
+        ),
       S.listItem()
         .title('Upcoming bookings')
         .icon(UserIcon)

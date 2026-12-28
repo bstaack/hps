@@ -30,9 +30,11 @@ export default {
       name: 'status',
       title: 'Status',
       type: 'string',
+      description: 'When the Venmo deposit arrives, change this to Confirmed and press Publish.',
       options: {
         list: [
-          {title: 'Booked', value: 'booked'},
+          {title: 'Waiting for deposit (holds the time)', value: 'pending'},
+          {title: 'Confirmed', value: 'booked'},
           {title: 'Cancelled (frees the time slot)', value: 'cancelled'},
         ],
         layout: 'radio',
@@ -44,6 +46,7 @@ export default {
     {name: 'phone', title: 'Phone', type: 'string'},
     {name: 'sessionTitle', title: 'Session', type: 'string'},
     {name: 'sessionType', title: 'Session type', type: 'reference', to: [{type: 'sessionType'}]},
+    {name: 'deposit', title: 'Deposit due by Venmo ($)', type: 'number', readOnly: true},
     {name: 'format', title: 'Format', type: 'string', options: {list: formats}},
     {
       name: 'start',
@@ -72,7 +75,7 @@ export default {
   preview: {
     select: {name: 'name', start: 'start', session: 'sessionTitle', format: 'format', status: 'status'},
     prepare: ({name, start, session, format, status}) => ({
-      title: `${status === 'cancelled' ? '[Cancelled] ' : ''}${name || 'No name'}`,
+      title: `${status === 'cancelled' ? '[Cancelled] ' : status === 'pending' ? '[Waiting for deposit] ' : ''}${name || 'No name'}`,
       subtitle: [when(start), session, formats.find((f) => f.value === format)?.title]
         .filter(Boolean)
         .join(' · '),

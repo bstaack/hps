@@ -5,6 +5,9 @@
 //   GET ?session=<id>&from=YYYY-MM-DD&to=YYYY-MM-DD -> { days: { "YYYY-MM-DD": [isoStart, ...] } }
 //   POST { session, start, format, name, email, phone, message } -> 201 { booking }
 //
+// When a Venmo deposit is due (netlify/lib/deposit.mjs), a new booking holds its time with the status
+// "pending" until Haley sees the payment and changes it to "booked" in the Studio.
+//
 // Haley edits her hours, days off and session types in Sanity Studio (sanity/ folder).
 // Needs these Netlify environment variables:
 //   SANITY_PROJECT_ID, SANITY_DATASET (e.g. "production"),
@@ -13,6 +16,7 @@
 // The dataset should be private, since bookings hold people's names and contact details.
 
 import { TIME_ZONE, addDays, bookingWindow, freeSlots, overlaps, zonedDate } from "../lib/booking-slots.mjs";
+import { depositFor, venmoName } from "../lib/deposit.mjs";
 
 const API_VERSION = "v2025-02-19";
 const FORMATS = ["in-person", "video", "phone"];
@@ -43,7 +47,7 @@ async function handleGet(sanity, params) {
 			firstDate: window.first,
 			lastDate: window.last,
 			sessionTypes: sessionTypes.map(({ _id, title, durationMinutes, price, description, formats }) => ({
-				id: _id, title, durationMinutes, price, description, formats: formats?.length ? formats : FORMATS
+				id: _id, title, durationMinutes, price, description, deposit: depositFor({ price }, settings), formats: formats?.length ? formats : FORMATS
 			}))
 		});
 	}
@@ -102,9 +106,11 @@ async function handlePost(sanity, request) {
 	if (!(days[date] || []).includes(start)) return json({ error: "taken", message: "Sorry, that time was just taken. Please pick another." }, 409);
 
 	const end = new Date(Date.parse(start) + session.durationMinutes * 60 * 1000).toISOString();
+	const deposit = depositFor(session, settings);
 	const booking = {
 		_type: "booking",
-		status: "booked",
+		status: deposit ? "pending" : "booked",
+		...(deposit && { deposit }),
 		name, email, phone, message, format,
 		sessionTitle: session.title,
 		sessionType: { _type: "reference", _ref: session._id },
@@ -128,7 +134,9 @@ async function handlePost(sanity, request) {
 		return json({ error: "taken", message: `Sorry, that ${timeTaken ? "time was just taken" : "day just filled up"}. Please pick another.` }, 409);
 	}
 
-	return json({ booking: { id, start, end, sessionTitle: session.title, format, timeZone: TIME_ZONE } }, 201);
+	return json({
+		booking: { id, start, end, sessionTitle: session.title, format, timeZone: TIME_ZONE, ...(deposit && { deposit, venmo: venmoName(settings) }) }
+	}, 201);
 }
 
 async function loadSetup(sanity) {

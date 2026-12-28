@@ -74,6 +74,22 @@ export default {
       type: 'number',
       validation: (rule) => rule.min(1),
     },
+    {
+      name: 'venmoUsername',
+      title: 'Venmo username for deposits',
+      description:
+        'Without the @. When this is filled in, new bookings wait for a deposit until you mark them Confirmed. Leave it empty to confirm bookings right away with no deposit.',
+      type: 'string',
+      validation: (rule) =>
+        rule.custom((name) => !name || /^[A-Za-z0-9_-]{3,30}$/.test(name) || 'Only the username, such as Jane-Doe-1'),
+    },
+    {
+      name: 'depositPercent',
+      title: 'Deposit (% of the price)',
+      description: '50 means half. Only used when a Venmo username is filled in.',
+      type: 'number',
+      validation: (rule) => rule.min(1).max(100),
+    },
   ],
   preview: {prepare: () => ({title: 'Booking Settings'})},
 }

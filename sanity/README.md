@@ -17,24 +17,17 @@ The website side lives in `netlify/functions/booking.mjs` (finds open times and 
 readings.html). When someone books, the website also submits the hidden Netlify form named
 `booking`, which is what emails Haley.
 
-## Planned, not built yet: deposits
+## Deposits by Venmo
 
-Decided December 2026. Don't start until Haley's family asks for it.
+On when **Booking Settings** has both a Venmo username and a deposit percentage. Clear the username to turn it off.
 
-- Use PayPal Checkout on the booking page, with the Venmo button (PayPal and cards can be offered too).
-- People pay a **deposit**, not the full price. It is **non-refundable** but **transferable**.
-  Say so clearly next to the pay button and in the booking confirmation.
-- A time is only confirmed once the deposit is paid. Hold it while someone is paying, and let it go if they don't finish.
-- Show the deposit on the booking in the Studio.
+1. Someone books. The booking holds the time as **Waiting for deposit**, and the page shows them a Venmo link
+   with the amount and a note filled in. They can change both in Venmo, so check what arrives.
+2. When the money arrives, open the booking, set **Status** to *Confirmed*, press **Publish**, and tell the person.
+3. If it never arrives, set **Status** to *Cancelled* and **Publish** to free the time. Nothing is released automatically.
 
-Still to settle before building:
-- The deposit amount, and whether it is the same for every session.
-- What "transferable" covers: another date, another person, or both, and how much notice is needed.
-- Whether the Clarifying Tarot Pull and any email-only offers need a deposit.
-- Confirm with PayPal that these services are allowed on the account.
-
-Needed: a PayPal Business account, with its keys saved in Netlify as secret environment variables.
-Never put them in this repository, which is public. Test with PayPal's sandbox first.
+The deposit is non-refundable, and moves to a new date with at least 24 hours' notice. That wording is in
+`assets/js/booking.js`. The amount is worked out in `netlify/lib/deposit.mjs`. The site can't see Venmo payments.
 
 ## Setup
 
