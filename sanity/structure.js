@@ -1,4 +1,5 @@
 import {CalendarIcon} from '@sanity/icons/Calendar'
+import {CommentIcon} from '@sanity/icons/Comment'
 import {CreditCardIcon} from '@sanity/icons/CreditCard'
 import {ClockIcon} from '@sanity/icons/Clock'
 import {CloseCircleIcon} from '@sanity/icons/CloseCircle'
@@ -49,6 +50,18 @@ export const structure = (S) =>
             .filter('_type == "booking" && status == "cancelled"')
             .defaultOrdering([{field: 'start', direction: 'desc'}]),
         ),
+      S.divider(),
+      S.listItem()
+        .title('Reviews to approve')
+        .icon(CommentIcon)
+        .child(
+          S.documentList()
+            .title('Reviews to approve')
+            .schemaType('review')
+            .filter('_type == "review" && status == "new"')
+            .defaultOrdering([{field: 'createdAt', direction: 'desc'}]),
+        ),
+      S.documentTypeListItem('review').title('All reviews'),
       S.divider(),
       S.listItem()
         .title('Weekly hours & booking settings')

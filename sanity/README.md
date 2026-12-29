@@ -29,6 +29,13 @@ On when **Booking Settings** has both a Venmo username and a deposit percentage.
 The deposit is non-refundable, and moves to a new date with at least 24 hours' notice. That wording is in
 `assets/js/booking.js`. The amount is worked out in `netlify/lib/deposit.mjs`. The site can't see Venmo payments.
 
+## Reviews
+
+People leave a review at haleystaack.com/review.html. It waits under **Reviews to approve**, and Haley gets an email
+through the same Netlify form as bookings. To show one on the Readings page, set **Status** to *Approved* and press
+**Publish**. *Not used* keeps it off. She can add one herself under **All reviews**. Emails are never shown.
+Larry's and Mia's reviews are written into readings.html, so they are not in the Studio.
+
 ## Setup
 
 Sanity project: **Haley Staack** (`wmz0l5l0`), dataset `production` (private).

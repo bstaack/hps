@@ -141,6 +141,10 @@ input[type="submit"]:disabled { opacity: .6; cursor: default; }
 .curtain .said { font: italic 400 clamp(1.75rem, 3.7vw, 3rem)/1.22 var(--display); max-width: none; text-wrap: balance; }
 .curtain footer { font-size: 1.1875rem; margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
 .curtain footer b { font-weight: 700; }
+.more-reviews { margin-top: clamp(3rem, 6vw, 5rem); max-width: 72rem; columns: 2 24rem; column-gap: clamp(2.5rem, 6vw, 5rem); }
+.more-reviews blockquote { break-inside: avoid; padding-bottom: 2.5rem; max-width: 42rem; overflow-wrap: anywhere; }
+.more-reviews footer { margin-top: 1rem; }
+.review { max-width: 46rem; margin-inline: auto; }
 
 /* The price sheet lies on top of whatever is above it */
 .sheet { position: relative; z-index: 1; width: min(100% - 1.25rem, 76rem); margin: -3rem auto 0; padding: clamp(2rem, 5vw, 4rem) clamp(1.15rem, 5vw, 4.5rem); box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .55); }
