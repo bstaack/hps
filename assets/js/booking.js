@@ -382,11 +382,10 @@
 	// The screen after booking when a deposit is due. The note says who is paying and for when, so Haley can match it.
 	function depositDue(booking, data, when) {
 		var amount = money(booking.deposit),
-			slot = longDate(dateIn(booking.start, setup.timeZone)) + ' at ' + timeLabel(booking.start, setup.timeZone),
-			note = ('Deposit for ' + data.name.trim() + ', ' + data.email.trim() + ', ' + slot).slice(0, 280),
+			note = 'Deposit for ' + data.name.trim() + ', ' + longDate(dateIn(booking.start, setup.timeZone)) + ' at ' + timeLabel(booking.start, setup.timeZone),
 			// Tested in the Venmo app: plain spaces show up as "+", non-breaking ones are fine, and an email address
-			// leaves the whole note blank. So the link's note has no email and only simple punctuation.
-			linkNote = ('Deposit for ' + data.name.trim() + ', ' + slot).replace(/&/g, 'and').replace(/[^\p{L}\p{M}\p{N} .,:'-]/gu, '').replace(/\s+/g, '\u00a0'),
+			// leaves the whole note blank. So the note has no email, and the link's copy only simple punctuation.
+			linkNote = note.replace(/&/g, 'and').replace(/[^\p{L}\p{M}\p{N} .,:'-]/gu, '').replace(/\s+/g, '\u00a0'),
 			link = 'https://venmo.com/' + encodeURIComponent(booking.venmo) + '?txn=pay&amount=' + booking.deposit.toFixed(2) + '&note=' + encodeURIComponent(linkNote);
 		return [
 			el('h2', {}, 'One more step: your deposit'),
